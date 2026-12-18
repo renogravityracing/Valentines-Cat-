@@ -458,7 +458,6 @@ function hqView() {
    a reload puts the samples back, and nothing is shared between phones.
    Hunts and finds are shared by HQ and the teams, so what HQ does shows on the team tab. */
 const M = { for: undefined, hunts: null, finds: [], rides: null, claims: [], err: "", herr: "", hrow: null, edit: null, rmode: null, np: null, rl: [], rp: [] };
-const PREVIEW = "Preview with sample data. Nothing here is saved or shared yet.";
 function mockFor() { if (M.for !== S.team) Object.assign(M, { for: S.team, err: "" }); }
 const myName = () => (teamById(S.team) || {}).name || "Your crew";
 const val = id => ($("#" + id).value || "").trim();
@@ -537,8 +536,7 @@ function seekView() {
       h("span", { class: "pts" }, fmt(got.reduce((n, s) => n + s.pts, 0)) + " pts")),
     M.err && h("p", { class: "err" }, M.err),
     h("h3", { class: "cat" }, h("span", {}, "On the hunt"), h("span", { class: "mut" }, L.length + (L.length === 1 ? " hunt" : " hunts"))),
-    L.length ? L.map(seekRow) : h("p", { class: "mut" }, "No hunts yet. HQ adds them."),
-    h("p", { class: "mut hint" }, PREVIEW));
+    L.length ? L.map(seekRow) : h("p", { class: "mut" }, "No hunts yet. HQ adds them."));
 }
 
 /* ----- HQ side (HQ tab, Hunts): add, update, close and delete hunts, and see who found what ----- */
@@ -627,8 +625,7 @@ function hqSeek() {
     M.herr && h("p", { class: "err" }, M.herr),
     h("button", { onclick: addHunt }, "Add hunt"),
     h("h3", { class: "cat" }, h("span", {}, "Hunts"), h("span", { class: "mut" }, L.length + (L.length === 1 ? " hunt" : " hunts"))),
-    L.length ? L.map(huntAdmin) : h("p", { class: "mut" }, "No hunts yet. Add the first one above."),
-    h("p", { class: "mut hint" }, PREVIEW));
+    L.length ? L.map(huntAdmin) : h("p", { class: "mut" }, "No hunts yet. Add the first one above."));
 }
 
 /* Rides. HQ adds and updates them (HQ tab, Ride Plans), with points, Strava or other links, and photos.
@@ -697,8 +694,7 @@ function ridesView() {
       h("span", { class: "pts" }, fmt(got.reduce((n, r) => n + r.pts, 0)) + " pts")),
     M.err && h("p", { class: "err" }, M.err),
     h("h3", { class: "cat" }, h("span", {}, "The rides"), h("span", { class: "mut" }, L.length + (L.length === 1 ? " ride" : " rides"))),
-    L.length ? L.map(rideRow) : h("p", { class: "mut" }, "No rides posted yet. HQ adds them here."),
-    h("p", { class: "mut hint" }, PREVIEW));
+    L.length ? L.map(rideRow) : h("p", { class: "mut" }, "No rides posted yet. HQ adds them here."));
 }
 
 /* ----- HQ side (HQ tab, Ride Plans): add, update and delete rides, with points, links and photos ----- */
@@ -811,8 +807,7 @@ function hqRides() {
     M.herr && h("p", { class: "err" }, M.herr),
     h("button", { onclick: addRide }, "Add ride"),
     h("h3", { class: "cat" }, h("span", {}, "Rides"), h("span", { class: "mut" }, L.length + (L.length === 1 ? " ride" : " rides"))),
-    L.length ? L.map(rideAdmin) : h("p", { class: "mut" }, "No rides yet. Add the first one above."),
-    h("p", { class: "mut hint" }, PREVIEW));
+    L.length ? L.map(rideAdmin) : h("p", { class: "mut" }, "No rides yet. Add the first one above."));
 }
 
 /* ---------- layout ---------- */
