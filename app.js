@@ -633,10 +633,10 @@ function hqSeek() {
 const MAX_PH = 6, MAX_LK = 5;
 function rides() {
   if (!M.rides) M.rides = [
-    { id: "r2", title: "Coffee and a spin", pts: 25, spot: "Outside the coffee shop", note: "8 mi, chill. Pastry stop halfway.", photos: [], links: [] },
-    { id: "r1", title: "Solstice lights ride", pts: 50, spot: "The usual spot", note: "14 mi, easy pace. Lights on every bike.", photos: [],
+    { id: "r2", title: "Coffee and a spin", pts: 25, photos: [], links: [] },
+    { id: "r1", title: "Solstice lights ride", pts: 50, photos: [],
       links: [{ url: "https://www.strava.com/routes/123456789", label: "Strava route (sample link)" }] },
-    { id: "r3", title: "New Year’s Eve roll", pts: 100, spot: "Downtown, by the big sign", note: "20 mi, spicy. Bring a bell and some noise.", photos: [], links: [] }
+    { id: "r3", title: "New Year’s Eve roll", pts: 100, photos: [], links: [] }
   ];
   return M.rides;
 }
@@ -673,9 +673,7 @@ async function claimRide(r) {
 function rideRow(r) {
   const mine = myClaim(r);
   return h("div", { class: "row nochk" },
-    h("span", { class: "t" }, h("div", { class: "mk" }, r.title),
-      h("div", { class: "mut" }, r.spot),
-      r.note && h("div", { class: "mut" }, r.note)),
+    h("span", { class: "t" }, h("div", { class: "mk" }, r.title)),
     h("span", { class: "pts" }, fmt(r.pts) + " pts"),
     r.photos.length ? h("div", { class: "thumbs" }, ...r.photos.map(u => picLink(u, "Photo for " + r.title))) : null,
     r.links.length ? h("div", { class: "lks" }, ...r.links.map(linkEl)) : null,
@@ -715,16 +713,16 @@ function draftLink() {
   render();
 }
 function addRide() {
-  const title = val("nr-title"), spot = val("nr-spot"), note = val("nr-note"), raw = val("nr-pts"), pts = raw === "" ? 10 : Number(raw);
-  M.herr = !title ? "Give the ride a name." : !spot ? "Say where you are meeting." : !goodPts(pts) ? PTS_MSG : "";
+  const title = val("nr-title"), raw = val("nr-pts"), pts = raw === "" ? 10 : Number(raw);
+  M.herr = !title ? "Give the ride a name." : !goodPts(pts) ? PTS_MSG : "";
   let extra = null;
   if (!M.herr && val("nr-url")) {        /* a link that was typed but not added yet still counts */
     if (M.rl.length >= MAX_LK) M.herr = "Up to " + MAX_LK + " links per ride.";
     else { const r = cleanLink($("#nr-url").value, $("#nr-lbl").value); if (r.err) M.herr = r.err; else extra = r.link; }
   }
   if (!M.herr) {
-    rides().unshift({ id: uid(), title, spot, note, pts, links: extra ? [...M.rl, extra] : M.rl, photos: M.rp });
-    M.rl = []; M.rp = []; clearIn("nr-title", "nr-spot", "nr-note", "nr-pts", "nr-url", "nr-lbl");
+    rides().unshift({ id: uid(), title, pts, links: extra ? [...M.rl, extra] : M.rl, photos: M.rp });
+    M.rl = []; M.rp = []; clearIn("nr-title", "nr-pts", "nr-url", "nr-lbl");
   }
   render();
 }
@@ -735,11 +733,10 @@ async function ridePhoto(r) {
   render();
 }
 function saveRide(r) {
-  const k = x => val("re-" + x + "-" + r.id), title = k("title"), spot = k("spot"), note = k("note"), pts = Number(k("pts"));
+  const k = x => val("re-" + x + "-" + r.id), title = k("title"), pts = Number(k("pts"));
   if (!title) return rowErr(r, "Give the ride a name.");
-  if (!spot) return rowErr(r, "Say where you are meeting.");
   if (!goodPts(pts)) return rowErr(r, PTS_MSG);
-  Object.assign(r, { title, spot, note, pts }); M.rmode = null; M.hrow = null; render();
+  Object.assign(r, { title, pts }); M.rmode = null; M.hrow = null; render();
 }
 function saveRideLink(r) {
   if (r.links.length >= MAX_LK) return rowErr(r, "Up to " + MAX_LK + " links per ride.");
@@ -756,16 +753,12 @@ function rideAdmin(r) {
   const eid = k => "re-" + k + "-" + r.id, mode = M.rmode && M.rmode.id === r.id ? M.rmode.kind : "", cs = claimsOf(r);
   const open = kind => () => { M.rmode = { id: r.id, kind }; M.hrow = null; render(); };
   return h("div", { class: "row nochk" },
-    h("span", { class: "t" }, h("div", { class: "mk" }, r.title),
-      h("div", { class: "mut" }, r.spot),
-      r.note && h("div", { class: "mut" }, r.note)),
+    h("span", { class: "t" }, h("div", { class: "mk" }, r.title)),
     h("span", { class: "pts" }, fmt(r.pts) + " pts"),
     r.links.length ? h("div", { class: "lks" }, ...r.links.map((l, i) => linkWithRemove(l, () => { r.links.splice(i, 1); render(); }))) : null,
     r.photos.length ? h("div", { class: "thumbs" }, ...r.photos.map((u, i) => thumbWithRemove(u, "Photo for " + r.title, () => { dropUrl(u); r.photos.splice(i, 1); render(); }))) : null,
     mode === "edit" && h("div", { class: "ed" },
       h("input", { id: eid("title"), value: r.title, maxlength: "60", "aria-label": "Ride name", autocomplete: "off" }),
-      h("input", { id: eid("spot"), value: r.spot, maxlength: "80", "aria-label": "Where we meet", autocomplete: "off" }),
-      h("input", { id: eid("note"), value: r.note || "", maxlength: "100", placeholder: "Distance, pace, notes", "aria-label": "Notes", autocomplete: "off" }),
       h("input", { id: eid("pts"), type: "number", inputmode: "numeric", value: String(r.pts), min: "1", max: "25000", "aria-label": "Points", onkeydown: onEnter(() => saveRide(r)) }),
       h("button", { class: "x add", onclick: () => saveRide(r) }, "Save"),
       h("button", { class: "x", onclick: () => { M.rmode = null; M.hrow = null; render(); } }, "Cancel")),
@@ -794,8 +787,6 @@ function hqRides() {
     h("p", { class: "mut" }, "Add and update the rides here. Teams see them on their Rides tab and add a photo to claim the points. Add Strava or other links, and photos."),
     h("h3", { class: "cat" }, h("span", {}, "New ride")),
     h("input", { id: "nr-title", placeholder: "Ride name", maxlength: "60", autocomplete: "off" }),
-    h("input", { id: "nr-spot", placeholder: "Where do we meet?", maxlength: "80", autocomplete: "off" }),
-    h("input", { id: "nr-note", placeholder: "Distance, pace, notes", maxlength: "100", autocomplete: "off" }),
     h("input", { id: "nr-pts", type: "number", inputmode: "numeric", placeholder: "Points (default 10)", min: "1", max: "25000", onkeydown: onEnter(addRide) }),
     h("div", { class: "ed" },
       h("input", { id: "nr-url", class: "wide", inputmode: "url", placeholder: "Link (Strava, map…)", "aria-label": "Link", autocomplete: "off", onkeydown: onEnter(draftLink) }),
