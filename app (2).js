@@ -1,8 +1,6 @@
 "use strict";
-/* Solstice Cat: team scavenger-hunt tracker.
-   Plain JavaScript, no build step. Data, logins and file storage come from Supabase;
-   every rule that matters (team codes, the HQ password, who can write what) is enforced
-   on the server by supabase/setup.sql, never by this file. */
+/* Solstice Cat:
+   Plain JavaScript */
 
 const $ = s => document.querySelector(s);
 const h = (t, a = {}, ...k) => {
@@ -49,7 +47,7 @@ const categories = () => {
   for (const t of sortedTasks()) { const c = catOf(t); if (c && !seen.includes(c)) seen.push(c); }
   return seen;
 };
-/* Tidy what was typed and reuse an existing spelling so "riding" and "Riding" stay one group. */
+/* Tidy  */
 const cleanCat = v => {
   const c = String(v || "").replace(/\s+/g, " ").trim().slice(0, 30);
   return categories().find(x => x.toLowerCase() === c.toLowerCase()) || c;
@@ -118,7 +116,7 @@ function media(d, alt, big) {
   return h("a", { href: u, target: "_blank", rel: "noopener" }, h("img", { src: u, alt, loading: "lazy", class: big ? "fi" : "" }));
 }
 
-/* A playing video must not be wiped out by a live update: hold the redraw until it pauses. */
+/* Rev. 3 Vido error fix */
 let dirty = false;
 const playing = () => [...document.querySelectorAll("video")].some(v => !v.paused && !v.ended);
 for (const ev of ["pause", "ended"]) addEventListener(ev, () => { if (dirty) { dirty = false; render(); } }, true);
@@ -143,8 +141,7 @@ async function loadAll() {
     S.sb.from("teams").select("id,name,claimed,created_at"),
     S.sb.from("completions").select("id,team_id,task_id,path,kind,posted_at")
   ]);
-  /* If this page was uploaded before the database got its newer columns, carry on without them:
-     first without hunts and rides, then (an even older database) without categories as well. */
+  /* . */
   const colErr = r => !!(r.error && (r.error.code === "42703" || /does not exist|schema cache|column/i.test(r.error.message || "")));
   S.noHunts = colErr(tasks); S.noCat = false;
   if (S.noHunts) tasks = await S.sb.from("tasks").select("id,title,points,sort_order,category").order("sort_order");
@@ -253,8 +250,7 @@ async function unlock() {
   if (r.data === true) { S.hmsg = ""; S.hqok = true; S.sub = "teams"; await refreshNow(true); }
   else { S.hmsg = "Wrong password."; render(); }
 }
-/* HQ asks for the password every time. It signs out the moment you leave it, hide the app,
-   or reload the page, and the sign-in is cleared on the server too. */
+/* HQ asks for the password every time. Trying to secure this better. */
 let hqLocking = Promise.resolve();
 function leaveHq() {
   if (!S.hqok) return false;
@@ -493,7 +489,7 @@ const myProof = t => S.done.find(d => d.task_id === t.id && d.team_id === S.team
 const clueUrl = t => { const p = (t.media || []).find(mediaUrl); return p ? mediaUrl(p) : null; };
 const teamName = id => { const m = teamById(id); return m && m.name ? m.name : "A crew"; };
 
-/* HQ may have been signed out while a request was in flight: say so plainly. */
+/* O.o */
 const hqText = e => {
   const m = (e && (e.message || e.error_description)) || "";
   if (/row-level security|not_admin|permission denied|42501/i.test(m)) return "HQ signed you out. Sign in again.";
@@ -501,7 +497,7 @@ const hqText = e => {
   return errText(e);
 };
 
-/* Runs one action at a time per key, shows "busy" while it works, and reports a failure through onErr. */
+/* Runs one action at a time per key. Concered about Supabase overload. */
 async function act(key, onErr, fn) {
   if (M.busy.has(key)) return;
   M.busy.add(key); render();
@@ -544,7 +540,7 @@ const needsUpdate = who => h("div", { class: "card" }, h("h2", {}, who === "hq" 
     ? "Hunts and Rides need a one-time database update. In Supabase open SQL Editor, paste in the file hunts-and-rides.sql, and press Run. Then reload this page."
     : "This tab isn’t switched on yet. Check back soon."));
 
-/* A link has to be a real web address. Anything else (javascript:, mailto:, plain words) is refused. */
+/* o.o */
 function cleanLink(rawUrl, rawLabel) {
   let u = (rawUrl || "").trim();
   if (!u) return { err: "Paste a link first." };
@@ -563,7 +559,7 @@ const linksOf = t => Array.isArray(t.links) ? t.links : [];
 const thumbWithRemove = (url, alt, onRemove) => h("div", { class: "th" }, picLink(url, alt), h("button", { class: "x", onclick: onRemove }, "Remove"));
 const linkWithRemove = (l, onRemove) => h("span", { class: "lk" }, linkEl(l), h("button", { class: "x", onclick: onRemove }, "Remove"));
 
-/* ===== Seek and Ye Shall Find: the team tab (the tab is called Hunts) ===== */
+/* ===== Seek and Ye Shall Find: Pirates for life yeet ===== */
 const huntState = s => {
   const fs = proofsOf(s), mine = fs.find(d => d.team_id === S.team), other = fs.some(d => d.team_id !== S.team);
   return { fs, mine, other, gone: !mine && (!!s.closed || other) };
@@ -942,7 +938,7 @@ async function boot() {
       session = r.data.session;
     }
     S.uid = session.user.id;
-    await S.sb.rpc("hq_lock");   // a fresh start always begins signed out of HQ
+    await S.sb.rpc("hq_lock");   // a fresh start Lock that bitch down 
     await loadMe(); await loadAll();
     S.loading = false; render();
     listen();
